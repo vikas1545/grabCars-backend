@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Secrets and local config
+.env
+appsettings.Development.json
+*.pfx
+
+# OS files
+.DS_Store
+Thumbs.db
