@@ -1,9 +1,13 @@
 using AuctionService.Data;
+using AuctionService.Errors;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
+
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AuctionDbContext>(options =>
@@ -11,7 +15,22 @@ builder.Services.AddDbContext<AuctionDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseExceptionHandler();
 
 app.MapControllers();
 
@@ -25,5 +44,3 @@ catch (Exception ex)
 }
 
 app.Run();
-
-
