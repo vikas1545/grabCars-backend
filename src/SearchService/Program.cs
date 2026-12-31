@@ -1,4 +1,6 @@
 using Meilisearch;
+using SearchService.Data;
+using SearchService.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,12 +16,7 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
 
 if (app.Environment.IsDevelopment())
 {
@@ -27,6 +24,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
+app.MapGet("/api/search", SearchEndpoints.GetSearchResults);
+
+
+try
+{
+    await DbInitializer.InitDb(app);
+}
+catch (Exception e)
+{
+    Console.WriteLine($"Failed to seed search: {e.Message}");
+}
 
 app.Run();
 
