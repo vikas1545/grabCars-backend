@@ -1,3 +1,4 @@
+using System.Globalization;
 using AuctionService.Data;
 using AuctionService.DTOs;
 using AuctionService.Entities;
@@ -12,9 +13,21 @@ namespace AuctionService.Controllers
     public class AuctionsController(AuctionDbContext context) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<List<AuctionDtos>>> GetAuctions()
+        public async Task<ActionResult<List<AuctionDtos>>> GetAuctions(string? date)
         {
-            var auctions = await context.Auctions
+            var query = context.Auctions.AsQueryable();
+            if (!string.IsNullOrEmpty(date))
+            {
+                if (!DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var parseDate))
+                {
+                    return BadRequest("invalid date");
+                }
+
+                query = query.Where(x => x.UpdatedAt > parseDate);
+            }
+
+
+            var auctions = await query
             //.Include(a => a.Item) // this will work with mapper as it is from Items table
             .OrderBy(x => x.Item.Make)
             .ThenBy(x => x.Item.Model)
@@ -73,9 +86,9 @@ namespace AuctionService.Controllers
             }
 
             // TODO: Check seller is the same as current user
-
+            auction.UpdatedAt = DateTime.UtcNow;
             // Map the updated properties from the DTO to the entity
-            updateAuctionDto.Adapt(auction.Item); 
+            updateAuctionDto.Adapt(auction.Item);
 
             await context.SaveChangesAsync();
 
